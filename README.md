@@ -1,6 +1,8 @@
 # Headcraft Roblox Connection
 
-**A modular, server-authoritative admin, moderation and anti-cheat framework for Roblox – with a Cmdr-style command console, a full admin panel, the official Roblox Ban API and an optional connection to the Headcraft backend and Discord.**
+**A modular, server-authoritative admin, moderation and anti-cheat framework for Roblox – with a Cmdr-style command console, a full admin panel, the official Roblox Ban API and an optional connection to the [Headcraft](https://headcraft.cloud) backend and Discord.**
+
+**Website & dashboard:** [headcraft.cloud](https://headcraft.cloud)
 
 Headcraft Roblox Connection is a modular, server-authoritative admin, moderation and anti-cheat framework for Roblox games. It includes a Cmdr-style console (F3) with autocomplete, an arrow-key suggestion list and Tab completion for players, durations, ranks and permissions, plus an eight-page admin panel (F2). More than 35 commands cover kick, ban/tempban via the official Roblox Ban API, mute (hides the muted player's chat), warnings, teleport, ranks and permissions. A rank system with inheritance, group ranks and per-user permissions checks every action on the server. The anti-cheat detects speed, fly, noclip, teleport and remote spam, among others; it starts in monitor mode and only punishes once enabled. Optionally, the game connects to the Headcraft backend over signed HTTPS requests (HMAC-SHA256): sessions, heartbeats, moderation, detections, remote commands from the dashboard and Discord notifications. Without a backend, everything runs offline.
 
@@ -24,7 +26,7 @@ Headcraft Roblox Connection is a modular, server-authoritative admin, moderation
 12. [Configuration reference](#configuration-reference)
 13. [Security model](#security-model)
 14. [Architecture](#architecture)
-15. [Development, building and tests](#development-building-and-tests)
+15. [Repository layout](#repository-layout)
 16. [Known limitations](#known-limitations)
 
 ---
@@ -40,14 +42,11 @@ Headcraft Roblox Connection is a modular, server-authoritative admin, moderation
 - **Mute that really mutes** – muted players cannot send messages, and their chat window and input bar are hidden until the mute ends.
 - **Anti-cheat** – 12 server-side detection modules feeding a risk score with decay, thresholds and optional automatic actions. Starts in *Monitor* mode so nothing gets punished before you have checked the results.
 - **Backend connection (optional)** – signed requests to the Headcraft API: server heartbeats, player sessions, moderation and detection sync, events, remote commands from the web dashboard, remote configuration and version checks. Discord notifications are sent by the backend, so no Discord token ever lives in your game.
-- **Studio installer** – versioned and idempotent, creates a backup before every update, keeps your configuration and rolls back automatically if something fails.
 - **Offline first** – without HTTP or a project ID the framework simply runs locally.
 
 ---
 
 ## Installation
-
-You can install the framework in two ways.
 
 ### Option A: the model / Creator Store package
 
@@ -62,17 +61,16 @@ You can install the framework in two ways.
 
 3. Delete the now-empty `HeadcraftConnection` folder from `Workspace`.
 
-### Option B: the installer from this repository
+### Option B: from the source in this repository
 
-1. Open `dist/HeadcraftInstaller.luau` and run its contents in the Studio command bar. For very large scripts, run the parts in `dist/chunks/01.luau` … `NN.luau` one after another instead.
-2. The installer:
-   - verifies every file with an FNV-1a checksum,
-   - builds the new version in a staging folder first,
-   - moves an existing installation to `ServerStorage.HeadcraftBackups` (the 3 newest backups are kept),
-   - carries over your `Configuration`, `Configuration/Ranks` and the shared configuration,
-   - rolls back automatically if inserting fails,
-   - prints a report (installed files, HTTP state, next steps).
-3. Running it again with the same version changes nothing. To repair an installation, set `_G.HEADCRAFT_INSTALL_FORCE = true` before running it.
+The repository contains every script as a plain `.lua` file in `scripts/`, sorted by its location in the place. [`tree.txt`](tree.txt) shows the full instance tree with the class of every object (`Script`, `LocalScript`, `ModuleScript`, `Folder`, `RemoteFunction`, `RemoteEvent`).
+
+1. Recreate the hierarchy from `tree.txt` in Studio, using `scripts/Workspace/HeadcraftConnection/` as the clean package source:
+   - `ServerScriptService/Headcraft` with the `Bootstrap` **Script** and all ModuleScripts,
+   - `ReplicatedStorage/Headcraft` with its ModuleScripts and a `Remotes` folder (`Command`, `Request` and `Autocomplete` as RemoteFunctions; `Push` and `ClientReport` as RemoteEvents),
+   - `StarterPlayer/StarterPlayerScripts/HeadcraftClient` as a **LocalScript**.
+2. Paste each file's contents into the matching script. A module that has children (for example `Configuration` with `Ranks`, or `AdminUI` with `Pages`) is a ModuleScript with child objects, not a folder.
+3. Start a playtest. The output should show the framework starting without errors.
 
 ---
 
@@ -299,7 +297,7 @@ The backend connection is optional. When enabled, the game server talks to the H
 
 ### Setup
 
-1. Create a project in the Headcraft dashboard and copy the project ID (`prj_…`).
+1. Create a project in the [Headcraft dashboard](https://headcraft.cloud) and copy the project ID (`prj_…`).
 2. Set `ProjectId` in `ServerScriptService › Headcraft › Configuration`.
 3. Store the API key in the **Creator Hub → your experience → Secrets** as `headcraft_api_key`. Never paste it into a script.
 4. Turn on **Game Settings → Security → Allow HTTP Requests**.
@@ -376,28 +374,23 @@ ReplicatedStorage/Headcraft
 StarterPlayer/StarterPlayerScripts/HeadcraftClient
 ```
 
-Each service is a module with `Name`, `Dependencies`, `Init`, `Start` and `Destroy`. The module loader sorts the services by their dependencies, initializes them and then starts them. A failing optional service is logged without taking the rest down. The full integration contract is in [`docs/CONTRACT.md`](docs/CONTRACT.md), and the backend API is documented in [`docs/BACKEND_API.md`](docs/BACKEND_API.md).
+Each service is a module with `Name`, `Dependencies`, `Init`, `Start` and `Destroy`. The module loader sorts the services by their dependencies, initializes them and then starts them. A failing optional service is logged without taking the rest down.
 
 ---
 
-## Development, building and tests
+## Repository layout
 
-| Path | Purpose |
+| Path | Contents |
 |---|---|
-| `src/` | Source code in Rojo layout (`.server.luau` = Script, `.client.luau` = LocalScript, `.luau` = ModuleScript, `init.luau` = folder module). |
-| `tools/build_installer.py` | Builds `dist/HeadcraftInstaller.luau`, `dist/chunks/` and the manifest. `--force` builds a repair installer. |
-| `tools/build_package.py` | Builds `dist/package/`, which creates the publishable `Workspace.HeadcraftConnection` package from `src/` only. It aborts if anything looks like a secret. |
-| `tools/studio_push.py` | Sends Luau files to a running Studio through the Studio MCP server. |
-| `tools/smoke.ps1`, `tools/ui_check.ps1` | Automated smoke tests and admin panel checks in a playtest. |
-| `tools/scan_hidden.py` | Scans the sources for hidden Unicode and suspicious patterns. |
-| `tests/commands_test.luau` | 128 command test cases: every command, argument type, duration, reason, permission and failure path, including the effects in the services. |
-| `tests/crypto_vectors.luau`, `tests/crypto_reference.py` | SHA-256, HMAC and request-signature test vectors, checked against Python. |
-| `tests/smoke_server.luau`, `tests/smoke_client.luau`, `tests/ui_probe.luau` | Server, client and UI smoke tests. |
+| `scripts/Workspace/HeadcraftConnection/` | The clean, publishable package: server, shared and client code plus a `README` module. Start here. |
+| `scripts/ServerScriptService/Headcraft/` | The framework as installed in the test place (server side). |
+| `scripts/ReplicatedStorage/Headcraft/` | Client and shared modules as installed in the test place. |
+| `scripts/StarterPlayer/StarterPlayerScripts/` | The `HeadcraftClient` LocalScript. |
+| `scripts/ServerStorage/HeadcraftReference/` | Older reference models that were kept in the test place. They are not part of the framework. |
+| `tree.txt` | The complete instance tree of the place, with class names. |
+| `DECOMPILATION-NOTES.txt` | Extraction report: all 352 scripts were copied from their plain-text source; nothing was decompiled from bytecode. |
 
-```powershell
-python tools/build_installer.py
-python tools/build_package.py
-```
+All configuration in this repository is neutral: `ProjectId = "YOUR_PROJECT_ID"`, no API key and no signing secret.
 
 ---
 

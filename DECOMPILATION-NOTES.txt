@@ -1,0 +1,12 @@
+Roblox place/model extraction
+
+Instances read: 518
+Script containers found: 352
+Plain-text sources copied directly: 352
+Compiled Luau sources sent to the bytecode decompiler: 0
+Protected or unrecognized sources: 0
+
+Most .rbxl/.rbxm files saved by Roblox Studio contain the original plain-text Source, so no decompilation is needed for those scripts.
+
+Warnings and degradation details:
+- Skipped unknown property type 0x23 for Terrain.VoxelGridAssetContentMap.
