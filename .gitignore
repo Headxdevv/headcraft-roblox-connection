@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 tools/agents/logs/
+*.rbxl
+*.rbxlx
+*.zip
