@@ -242,7 +242,6 @@ script.Destroying:Connect(function()
 	maid:Clean()
 end)
 ]=])
-_G.HEADCRAFT_INSTALL_FORCE = true
 
 -- ===================================================================================== Installation
 local HttpService = game:GetService("HttpService")

@@ -11252,9 +11252,15 @@ end
 
 return UpdateManager
 ]=])
-add("ServerScriptService/Headcraft/Bootstrap", "Script", 205637065, [=[
+add("ServerScriptService/Headcraft/Bootstrap", "Script", 2152933576, [=[
 --!strict
 local root = script.Parent
+
+-- Als Paket (z. B. aus der Toolbox) liegt das Framework zunächst im Workspace.
+-- Es startet erst, wenn der Ordner in ServerScriptService verschoben wurde.
+if not script:IsDescendantOf(game:GetService("ServerScriptService")) then
+	return
+end
 
 if root:GetAttribute("HeadcraftStarted") == true then
 	return

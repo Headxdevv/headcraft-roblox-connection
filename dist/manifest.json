@@ -229,7 +229,7 @@
     {
       "path": "ServerScriptService/Headcraft/Bootstrap",
       "class": "Script",
-      "hash": 205637065
+      "hash": 2152933576
     },
     {
       "path": "ServerScriptService/Headcraft/Commands/CommandExecutor",
