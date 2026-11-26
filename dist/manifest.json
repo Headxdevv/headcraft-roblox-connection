@@ -1,0 +1,370 @@
+{
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI",
+      "class": "ModuleScript",
+      "hash": 1691118424
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/AntiCheat",
+      "class": "ModuleScript",
+      "hash": 3927114730
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Commands",
+      "class": "ModuleScript",
+      "hash": 3478593694
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Logs",
+      "class": "ModuleScript",
+      "hash": 385941716
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Moderation",
+      "class": "ModuleScript",
+      "hash": 365561299
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Overview",
+      "class": "ModuleScript",
+      "hash": 1207421506
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Permissions",
+      "class": "ModuleScript",
+      "hash": 1916757192
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Players",
+      "class": "ModuleScript",
+      "hash": 2792414687
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/AdminUI/Pages/Settings",
+      "class": "ModuleScript",
+      "hash": 1731302323
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/ChatControl",
+      "class": "ModuleScript",
+      "hash": 2436490508
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/CommandClient",
+      "class": "ModuleScript",
+      "hash": 2737936919
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/Console",
+      "class": "ModuleScript",
+      "hash": 2901868238
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/Interface/Components",
+      "class": "ModuleScript",
+      "hash": 1281559526
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/Interface/Theme",
+      "class": "ModuleScript",
+      "hash": 632950349
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Client/Notifications",
+      "class": "ModuleScript",
+      "hash": 4181163695
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Configuration",
+      "class": "ModuleScript",
+      "hash": 3696274987
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Constants",
+      "class": "ModuleScript",
+      "hash": 4121857443
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Types",
+      "class": "ModuleScript",
+      "hash": 534799788
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Utilities/Log",
+      "class": "ModuleScript",
+      "hash": 3915724322
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Utilities/Maid",
+      "class": "ModuleScript",
+      "hash": 2877810062
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Utilities/RateLimiter",
+      "class": "ModuleScript",
+      "hash": 3095068898
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Utilities/Ring",
+      "class": "ModuleScript",
+      "hash": 279331410
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Utilities/Signal",
+      "class": "ModuleScript",
+      "hash": 1415956094
+    },
+    {
+      "path": "ReplicatedStorage/Headcraft/Shared/Utilities/Util",
+      "class": "ModuleScript",
+      "hash": 1823069098
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/DetectionLogger",
+      "class": "ModuleScript",
+      "hash": 3276193103
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/DetectionManager",
+      "class": "ModuleScript",
+      "hash": 1351391916
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Character",
+      "class": "ModuleScript",
+      "hash": 19534198
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Fly",
+      "class": "ModuleScript",
+      "hash": 3928263864
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Humanoid",
+      "class": "ModuleScript",
+      "hash": 759334799
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Instance",
+      "class": "ModuleScript",
+      "hash": 2817718964
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Jump",
+      "class": "ModuleScript",
+      "hash": 470540773
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Noclip",
+      "class": "ModuleScript",
+      "hash": 3765536362
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Pattern",
+      "class": "ModuleScript",
+      "hash": 2263205106
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Physics",
+      "class": "ModuleScript",
+      "hash": 1503803368
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Remote",
+      "class": "ModuleScript",
+      "hash": 1526615636
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Speed",
+      "class": "ModuleScript",
+      "hash": 2795323899
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Teleport",
+      "class": "ModuleScript",
+      "hash": 759665081
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/Detections/Tool",
+      "class": "ModuleScript",
+      "hash": 2342457020
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/MovementExceptions",
+      "class": "ModuleScript",
+      "hash": 2178902863
+    },
+    {
+      "path": "ServerScriptService/Headcraft/AntiCheat/RiskManager",
+      "class": "ModuleScript",
+      "hash": 1784179281
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Backend/APIClient",
+      "class": "ModuleScript",
+      "hash": 312065625
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Backend/Authentication",
+      "class": "ModuleScript",
+      "hash": 91972377
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Backend/Crypto",
+      "class": "ModuleScript",
+      "hash": 2115904609
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Backend/SyncManager",
+      "class": "ModuleScript",
+      "hash": 1814905193
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Backend/UpdateManager",
+      "class": "ModuleScript",
+      "hash": 2036396130
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Bootstrap",
+      "class": "Script",
+      "hash": 205637065
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/CommandExecutor",
+      "class": "ModuleScript",
+      "hash": 1114808897
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/CommandParser",
+      "class": "ModuleScript",
+      "hash": 881936536
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/CommandRegistry",
+      "class": "ModuleScript",
+      "hash": 432387675
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/Definitions/AntiCheat",
+      "class": "ModuleScript",
+      "hash": 4216408506
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/Definitions/Moderation",
+      "class": "ModuleScript",
+      "hash": 2654955063
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/Definitions/Permissions",
+      "class": "ModuleScript",
+      "hash": 1426283992
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/Definitions/Player",
+      "class": "ModuleScript",
+      "hash": 2358843736
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/Definitions/Server",
+      "class": "ModuleScript",
+      "hash": 2556968995
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/Definitions/Utility",
+      "class": "ModuleScript",
+      "hash": 3817873881
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/PermissionChecker",
+      "class": "ModuleScript",
+      "hash": 3569032778
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Commands/TypeRegistry",
+      "class": "ModuleScript",
+      "hash": 1887299975
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Configuration",
+      "class": "ModuleScript",
+      "hash": 3226131221
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Configuration/Ranks",
+      "class": "ModuleScript",
+      "hash": 1383680406
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/AdminRequests",
+      "class": "ModuleScript",
+      "hash": 1358107506
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/DataService",
+      "class": "ModuleScript",
+      "hash": 3301055461
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/EventService",
+      "class": "ModuleScript",
+      "hash": 2405794076
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/Framework",
+      "class": "ModuleScript",
+      "hash": 580685638
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/ModuleLoader",
+      "class": "ModuleScript",
+      "hash": 726650650
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/PermissionService",
+      "class": "ModuleScript",
+      "hash": 4204181958
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/PlayerService",
+      "class": "ModuleScript",
+      "hash": 4096325515
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Core/RemoteService",
+      "class": "ModuleScript",
+      "hash": 2160340442
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Moderation/BanService",
+      "class": "ModuleScript",
+      "hash": 3081704107
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Moderation/HistoryService",
+      "class": "ModuleScript",
+      "hash": 175408684
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Moderation/KickService",
+      "class": "ModuleScript",
+      "hash": 3602739397
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Moderation/MuteService",
+      "class": "ModuleScript",
+      "hash": 482225618
+    },
+    {
+      "path": "ServerScriptService/Headcraft/Moderation/WarnService",
+      "class": "ModuleScript",
+      "hash": 2694308662
+    },
+    {
+      "path": "StarterPlayer/StarterPlayerScripts/HeadcraftClient",
+      "class": "LocalScript",
+      "hash": 4267600822
+    }
+  ]
+}
