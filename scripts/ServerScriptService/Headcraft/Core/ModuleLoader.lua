@@ -1,6 +1,6 @@
 --!strict
 local root = script.Parent.Parent
-local FOLDERS = { "Core", "Backend", "Commands", "Moderation", "AntiCheat" }
+local FOLDERS = { "Core", "Backend", "Commands", "Moderation", "AntiCheat", "Premium" }
 local MAX_DEPENDENCIES = 32
 
 local ModuleLoader = { _loaded = false, _order = {} }

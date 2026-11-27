@@ -191,6 +191,24 @@ function CommandExecutor:Execute(executorValue: any, text: any, sourceValue: any
 		return makeResult(false, "Das Berechtigungssystem ist nicht verfügbar.")
 	end
 
+	-- Premium-Commands brauchen die passende Funktion. Ohne PremiumService bleiben sie gesperrt.
+	if type(definition.Premium) == "string" then
+		local premium = getService("PremiumService")
+		local unlocked = false
+		if premium ~= nil and type(premium.Has) == "function" then
+			local checkOk, result = pcall(premium.Has, premium, definition.Premium)
+			unlocked = checkOk and result == true
+		end
+		if not unlocked then
+			local message = (premium ~= nil and type(premium.LockedMessage) == "function")
+				and premium:LockedMessage(definition.Premium) or "Diese Premium-Funktion ist nicht verfügbar."
+			recordHistory(executorId, commandName, text, false, message, source)
+			writeLog("Info", commandName, message, { userId = executorId, source = source, premium = definition.Premium })
+			fireEvent(executorId, commandName, text, false, message)
+			return makeResult(false, message)
+		end
+	end
+
 	local executorPlayer = Players:GetPlayerByUserId(executorId)
 	local replies: { string } = {}
 	local context = {

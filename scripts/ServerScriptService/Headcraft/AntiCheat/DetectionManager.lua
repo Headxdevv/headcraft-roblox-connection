@@ -498,7 +498,17 @@ function DetectionManager:SetMode(mode)
 	if mode ~= "Monitor" and mode ~= "Enforce" then
 		return false, "Ungueltiger Modus"
 	end
+	if mode == "Enforce" then
+		local premium = self._framework:TryGetService("PremiumService")
+		if premium == nil or not premium:Has("AntiCheatEnforce") then
+			return false, premium and premium:LockedMessage("AntiCheatEnforce") or "Premium ist nicht verfuegbar."
+		end
+	end
 	self._mode = mode
+	-- RiskManager liest den Modus aus der Konfiguration, daher beide Stellen synchron halten.
+	if type(self._framework.Config) == "table" and type(self._framework.Config.AntiCheat) == "table" then
+		self._framework.Config.AntiCheat.DetectionMode = mode
+	end
 	return true
 end
 
@@ -638,7 +648,8 @@ function DetectionManager:Report(userId, category, severity, confidence, metadat
 		riskManager:Evaluate(userId, detection, self:IsWhitelisted(userId))
 	end
 
-	if self._mode == "Enforce" then
+	local premium = self._framework:TryGetService("PremiumService")
+	if self._mode == "Enforce" and premium ~= nil and premium:Has("AntiCheatEnforce") then
 		local moduleCfg = self._config.Modules[category] or {}
 		if moduleCfg.Correct == true and player then
 			self:_correct(player, detection)

@@ -14,14 +14,20 @@ local SEVERITY_SCORES = {
 	Critical = 40,
 }
 
+local PREMIUM_FEATURE = "AntiCheatEnforce"
+local MISSED_COOLDOWN = 300
+local MISSED_ACTIONS = { Warn = "eine Verwarnung", Kick = "ein Kick", TempBan = "ein Zeitbann", Ban = "ein Bann" }
+
 function RiskManager:Init(framework)
 	self._framework = framework
 	self._scores = {}
 	self._actionTimes = {}
+	self._missedTimes = {}
 	self._connections = {
 		Players.PlayerRemoving:Connect(function(player)
 			self._scores[player.UserId] = nil
 			self._actionTimes[player.UserId] = nil
+			self._missedTimes[player.UserId] = nil
 		end),
 	}
 end
@@ -87,20 +93,52 @@ function RiskManager:Evaluate(userId, detection, whitelisted)
 		return
 	end
 	local antiCheat = self._framework.Config.AntiCheat or {}
-	if antiCheat.DetectionMode ~= "Enforce" or antiCheat.AutomaticActions ~= true then
-		return
-	end
+	local enforce = antiCheat.DetectionMode == "Enforce" and antiCheat.AutomaticActions == true
 	local thresholds = antiCheat.Thresholds or {}
 	local actions = antiCheat.Actions or {}
 	local score = self:Get(userId)
 	local ordered = { "Ban", "TempBan", "Kick", "Warn", "NotifyAdmin", "Log" }
+	local chosen = nil
 	for _, action in ordered do
 		local threshold = tonumber(thresholds[action])
 		if threshold and score >= threshold then
-			self:_performAction(userId, action, detection, actions[action])
+			chosen = action
 			break
 		end
 	end
+	if chosen == nil then
+		return
+	end
+
+	-- Automatische Aktionen sind Headcraft Premium (Anti-Cheat Enforce).
+	local premium = self._framework:TryGetService("PremiumService")
+	local unlocked = premium ~= nil and premium:Has(PREMIUM_FEATURE)
+	if enforce and unlocked then
+		self:_performAction(userId, chosen, detection, actions[chosen])
+	elseif not unlocked and MISSED_ACTIONS[chosen] then
+		self:_notifyMissedAction(userId, chosen, score)
+	end
+end
+
+-- Meldet dem Staff, welche Aktion Enforce jetzt automatisch ausgeführt hätte.
+function RiskManager:_notifyMissedAction(userId, action, score)
+	local now = os.clock()
+	if (self._missedTimes[userId] or 0) + MISSED_COOLDOWN > now then
+		return
+	end
+	self._missedTimes[userId] = now
+	local remote = self._framework:TryGetService("RemoteService")
+	if remote == nil then
+		return
+	end
+	local player = Players:GetPlayerByUserId(userId)
+	local name = player and player.Name or tostring(userId)
+	pcall(remote.PushToPermission, remote, "AntiCheat.ViewDetections", "Toast", {
+		kind = "warning",
+		title = "Anti-Cheat",
+		message = string.format("%s hat Risiko %d erreicht. Mit Anti-Cheat Enforce (Premium) wäre jetzt automatisch %s ausgelöst worden. Mehr: ;premium enforce",
+			name, math.floor(score), MISSED_ACTIONS[action]),
+	})
 end
 
 function RiskManager:_performAction(userId, action, detection, actionConfig)
@@ -136,6 +174,7 @@ function RiskManager:Destroy()
 	table.clear(self._connections)
 	table.clear(self._scores)
 	table.clear(self._actionTimes)
+	table.clear(self._missedTimes)
 end
 
 return RiskManager

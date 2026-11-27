@@ -438,6 +438,18 @@ local function buildSuggestions(self: any, player: Player, text: any): any
 	return { suggestions = suggestions }
 end
 
+local function premiumUnlocked(feature: any): boolean?
+	if type(feature) ~= "string" then
+		return nil
+	end
+	local premium = getService("PremiumService")
+	if premium == nil or type(premium.Has) ~= "function" then
+		return false
+	end
+	local ok, result = pcall(premium.Has, premium, feature)
+	return ok and result == true
+end
+
 local function commandSummaries(self: any, player: Player): { any }
 	local result: { any } = {}
 	for _, definition in ipairs(self:GetForUser(player.UserId)) do
@@ -460,6 +472,8 @@ local function commandSummaries(self: any, player: Player): { any }
 			Category = definition.Category,
 			Description = definition.Description,
 			Permission = type(definition.Permission) == "string" and definition.Permission or nil,
+			Premium = type(definition.Premium) == "string" and definition.Premium or nil,
+			PremiumUnlocked = premiumUnlocked(definition.Premium),
 			Args = args,
 		})
 	end

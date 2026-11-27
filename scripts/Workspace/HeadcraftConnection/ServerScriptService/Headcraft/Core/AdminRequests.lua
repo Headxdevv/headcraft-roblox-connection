@@ -139,6 +139,12 @@ function AdminRequests:Start()
 	remote:OnRequest("UpdateSetting", Constants.Permissions.ServerManage, function(player: Player, args: any)
 		return self:_updateSetting(player, args)
 	end)
+	remote:OnRequest("GetPremium", Constants.Permissions.AdminPanel, function(player: Player)
+		return self:_getPremium(player)
+	end)
+	remote:OnRequest("PromptPremium", Constants.Permissions.AdminPanel, function(player: Player, args: any)
+		return self:_promptPremium(player, args)
+	end)
 end
 
 function AdminRequests:_loadSettings()
@@ -574,8 +580,38 @@ function AdminRequests:_getSettings(player: Player): any
 			maxEntries = logging.MaxEntries or 1000,
 		},
 		backend = backendStatus or { connected = false, queueSizes = {} },
+		premium = self:_getPremium(player),
 		overrides = Util.deepCopy(self._overrides),
 	}
+end
+
+function AdminRequests:_getPremium(player: Player): any
+	local premium = framework and framework:TryGetService("PremiumService")
+	if premium == nil then
+		return { available = false, features = {} }
+	end
+	local ok, status = pcall(premium.GetStatus, premium)
+	if not ok or type(status) ~= "table" then
+		return { available = false, features = {} }
+	end
+	status.available = true
+	status.isOwner = status.ownerId ~= nil and player.UserId == status.ownerId
+	return status
+end
+
+function AdminRequests:_promptPremium(player: Player, args: any): any
+	if type(args) ~= "table" or type(args.feature) ~= "string" or #args.feature > 40 then
+		return { ok = false, error = "Ungültige Premium-Funktion." }
+	end
+	local premium = framework and framework:TryGetService("PremiumService")
+	if premium == nil then
+		return { ok = false, error = "PremiumService ist nicht verfügbar." }
+	end
+	local opened, message = premium:Prompt(player, args.feature)
+	if not opened then
+		return { ok = false, error = message }
+	end
+	return { message = message }
 end
 
 function AdminRequests:_updateSetting(player: Player, args: any): any
@@ -608,6 +644,22 @@ function AdminRequests:_updateSetting(player: Player, args: any): any
 	local valid, err = validateSetting(path, args.value)
 	if not valid then
 		return { ok = false, error = err or "Ungültiger Wert." }
+	end
+
+	-- Enforce und automatische Aktionen sind Headcraft Premium (Anti-Cheat Enforce).
+	local wantsEnforce = (path == "AntiCheat.DetectionMode" and args.value == "Enforce")
+		or (path == "AntiCheat.AutomaticActions" and args.value == true)
+	if wantsEnforce then
+		local premium = framework:TryGetService("PremiumService")
+		if premium == nil or not premium:Has("AntiCheatEnforce") then
+			return { ok = false, error = premium and premium:LockedMessage("AntiCheatEnforce") or "Premium ist nicht verfügbar." }
+		end
+	end
+	if path == "AntiCheat.DetectionMode" then
+		local manager = framework:TryGetService("DetectionManager")
+		if manager ~= nil and type(manager.SetMode) == "function" then
+			pcall(manager.SetMode, manager, args.value)
+		end
 	end
 
 	setPath(framework.Config, path, args.value)

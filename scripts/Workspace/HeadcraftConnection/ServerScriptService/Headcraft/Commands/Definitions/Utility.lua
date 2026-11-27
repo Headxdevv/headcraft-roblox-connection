@@ -74,6 +74,9 @@ local function describe(definition: any): string
 	if #parts > 0 then
 		text = text .. " (" .. table.concat(parts, ", ") .. ")"
 	end
+	if type(definition.Premium) == "string" then
+		text = text .. " [Premium]"
+	end
 	text = text .. " — " .. tostring(definition.Description or "Keine Beschreibung verfügbar.")
 	if #args > 0 then
 		local argNames: { string } = {}

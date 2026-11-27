@@ -151,6 +151,7 @@ function Page.new(parentFrame: Frame, ctx: any)
 		return body
 	end
 
+	local premiumBody = makeSection("Headcraft Premium")
 	local statusBody = makeSection("Status")
 	local configBody = makeSection("Konfiguration")
 
@@ -208,9 +209,83 @@ function Page.new(parentFrame: Frame, ctx: any)
 		end)
 	end
 
+	local function promptPremium(feature: string)
+		task.spawn(function()
+			local ok, result = callRequest(ctx, "PromptPremium", { feature = feature })
+			if destroyed then
+				return
+			end
+			if not ok then
+				notify(ctx, "warning", "Headcraft Premium", tostring(result or "Der Kauf konnte nicht geöffnet werden."))
+			end
+		end)
+	end
+
+	-- Kaufen-Knöpfe sieht jeder mit Admin.Panel, aktiv sind sie nur für den Spielbesitzer.
+	local function renderPremium(premium: any)
+		clearSection(premiumBody)
+		if type(premium) ~= "table" or premium.available ~= true or type(premium.features) ~= "table" then
+			addInfoLine(premiumBody, "Premium", "Nicht verfügbar")
+			return
+		end
+		for _, feature in ipairs(premium.features) do
+			if type(feature) == "table" then
+				local row = Components.Frame("PremiumFeature", UDim2.new(1, 0, 0, 52), Color3.new())
+				row.BackgroundTransparency = 1
+				row.Parent = premiumBody
+				local name = Components.Label(tostring(feature.Title), Theme.TextSize.Body, Theme.Colors.Text, true)
+				name.Size = UDim2.new(1, -150, 0, 20)
+				name.Parent = row
+				local description = Components.Label(tostring(feature.Description or ""), Theme.TextSize.Small, Theme.Colors.TextSecondary)
+				description.Position = UDim2.fromOffset(0, 22)
+				description.Size = UDim2.new(1, -150, 0, 28)
+				description.TextWrapped = true
+				description.Parent = row
+				if feature.Owned == true then
+					local active = Components.Label("Aktiv", Theme.TextSize.Body, Theme.Colors.Text, true)
+					active.AnchorPoint = Vector2.new(1, 0)
+					active.Position = UDim2.new(1, 0, 0, 8)
+					active.Size = UDim2.fromOffset(136, 34)
+					active.TextXAlignment = Enum.TextXAlignment.Right
+					active.Parent = row
+				else
+					local label = premium.isOwner == true and (tostring(feature.Price) .. " Robux") or "Nur Besitzer"
+					local buy = Components.Button(label, premium.isOwner == true and "primary" or "secondary")
+					buy.AnchorPoint = Vector2.new(1, 0)
+					buy.Position = UDim2.new(1, 0, 0, 8)
+					buy.Size = UDim2.fromOffset(136, 34)
+					buy.Parent = row
+					if premium.isOwner == true and type(feature.Key) == "string" then
+						local key = feature.Key
+						maid:Give(buy.Activated:Connect(function()
+							promptPremium(key)
+						end))
+					else
+						buy.Active = false
+						buy.AutoButtonColor = false
+					end
+				end
+			end
+		end
+		local note = Components.Label("Der Spielbesitzer kauft jede Funktion einmal, danach gilt sie auf allen Servern. Die Prüfung läuft auf dem Server.",
+			Theme.TextSize.Small, Theme.Colors.TextSecondary)
+		note.Size = UDim2.new(1, 0, 0, 32)
+		note.TextWrapped = true
+		note.Parent = premiumBody
+	end
+
 	local function renderSettings(data: any)
 		clearSection(statusBody)
 		clearSection(configBody)
+		renderPremium(data.premium)
+		local enforceUnlocked = false
+		if type(data.premium) == "table" and type(data.premium.features) == "table" then
+			for _, feature in ipairs(data.premium.features) do
+				if type(feature) == "table" and feature.Key == "AntiCheatEnforce" and feature.Owned == true then
+					enforceUnlocked = true
+				end
+			end
+		end
 
 		local version = stringValue(data.version or data.Version or ctx.Version, Constants.Version)
 		addInfoLine(statusBody, "Framework-Version", version)
@@ -289,6 +364,14 @@ function Page.new(parentFrame: Frame, ctx: any)
 		autoRow.Parent = configBody
 		local autoAllowed = canUpdatePath("AntiCheat.AutomaticActions")
 		autoRow.BackgroundTransparency = autoAllowed and 0 or 0.3
+
+		if not enforceUnlocked then
+			local locked = Components.Label("Enforce und automatische Aktionen brauchen Anti-Cheat Enforce (Premium). Ohne Premium protokolliert der Anti-Cheat nur.",
+				Theme.TextSize.Small, Theme.Colors.TextSecondary)
+			locked.Size = UDim2.new(1, 0, 0, 32)
+			locked.TextWrapped = true
+			locked.Parent = configBody
+		end
 
 		local info = Components.Label("Nur whitelisted Einstellungen werden serverseitig akzeptiert. Berechtigungen werden serverseitig geprüft.", Theme.TextSize.Small, Theme.Colors.TextSecondary)
 		info.Size = UDim2.new(1, 0, 0, 32)

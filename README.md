@@ -17,41 +17,49 @@ Headcraft Roblox Connection is a modular, server-authoritative admin, moderation
 3. [Quick start](#quick-start)
 4. [Command console and chat commands](#command-console-and-chat-commands)
 5. [Command reference](#command-reference)
-6. [Argument types](#argument-types)
-7. [Ranks and permissions](#ranks-and-permissions)
-8. [Moderation](#moderation)
-9. [Anti-cheat](#anti-cheat)
-10. [Admin panel](#admin-panel)
-11. [Headcraft backend and Discord](#headcraft-backend-and-discord)
-12. [Configuration reference](#configuration-reference)
-13. [Security model](#security-model)
-14. [Architecture](#architecture)
-15. [Repository layout](#repository-layout)
-16. [Known limitations](#known-limitations)
+6. [Headcraft Premium](#headcraft-premium)
+7. [Argument types](#argument-types)
+8. [Ranks and permissions](#ranks-and-permissions)
+9. [Moderation](#moderation)
+10. [Anti-cheat](#anti-cheat)
+11. [Admin panel](#admin-panel)
+12. [Headcraft backend and Discord](#headcraft-backend-and-discord)
+13. [Configuration reference](#configuration-reference)
+14. [Security model](#security-model)
+15. [Architecture](#architecture)
+16. [Repository layout](#repository-layout)
+17. [Known limitations](#known-limitations)
 
 ---
 
 ## Features at a glance
 
-- **Command engine** – 37 commands with aliases, typed arguments, optional and rest arguments, multi-target selectors (`all`, `others`, `admins` …), server-side validation and per-command permissions.
+- **Command engine** – 43 commands (37 free, plus `premium` and five Premium commands) with aliases, typed arguments, optional and rest arguments, multi-target selectors (`all`, `others`, `admins` …), server-side validation and per-command permissions.
 - **Cmdr-style console (F3)** – live suggestions from the server, an 8-row suggestion list you can navigate with ↑/↓, Tab or click to accept, a signature hint that highlights the argument you are typing, command history and an output pane.
 - **Chat commands** – every command also works in chat with the `;` prefix.
 - **Admin panel (F2)** – eight pages: Overview, Players, Moderation, Anti-Cheat, Commands, Permissions, Logs and Settings.
 - **Ranks and permissions** – eight built-in ranks with inheritance, custom roles, group-rank rules, fixed UserId assignments and per-player permission grants and revokes. The game owner (or group owner) is always Owner.
 - **Moderation** – permanent and temporary bans through `Players:BanAsync` (the official Roblox Ban API, including alt-account handling by Roblox), kicks, warnings, mutes with automatic expiry, and a persistent moderation history.
 - **Mute that really mutes** – muted players cannot send messages, and their chat window and input bar are hidden until the mute ends.
-- **Anti-cheat** – 12 server-side detection modules feeding a risk score with decay, thresholds and optional automatic actions. Starts in *Monitor* mode so nothing gets punished before you have checked the results.
+- **Anti-cheat** – 12 server-side detection modules feeding a risk score with decay, thresholds and automatic actions with Anti-Cheat Enforce (Premium). Starts in *Monitor* mode so nothing gets punished before you have checked the results.
 - **Backend connection (optional)** – signed requests to the Headcraft API: server heartbeats, player sessions, moderation and detection sync, events, remote commands from the web dashboard, remote configuration and version checks. Discord notifications are sent by the backend, so no Discord token ever lives in your game.
 - **Offline first** – without HTTP or a project ID the framework simply runs locally.
+- **Headcraft Premium (optional)** – Server Lock, Cross-Server commands and Anti-Cheat Enforce as one-time game passes for the game owner. See [Headcraft Premium](#headcraft-premium).
 
 ---
 
 ## Installation
 
-### Option A: the model / Creator Store package
+### Option A: the model / Creator Store package (auto-setup)
 
-1. Insert the `HeadcraftConnection` model. It lands in `Workspace` and **does nothing there** – the server bootstrap only starts inside `ServerScriptService`.
-2. Drag the three folders to their destinations:
+1. Insert the `HeadcraftConnection` model. It lands in `Workspace`.
+2. Start a playtest (or publish and join). That's it.
+
+The model contains a `HeadcraftInstaller` **Script**. On the first server start it finds the framework's three roots by their CollectionService tags (`HeadcraftServerRoot`, `HeadcraftReplicatedRoot`, `HeadcraftClientScript`), moves each one to its service (`ServerScriptService`, `ReplicatedStorage`, `StarterPlayerScripts`), starts the framework and then removes the now-empty `HeadcraftConnection` folder from `Workspace`. Because it works by tag, the files inside the package can sit at any depth. If a copy is already installed by hand, the installer leaves it alone (it is idempotent).
+
+### Option B: install by hand
+
+1. Drag the three folders to their destinations, then delete the empty `HeadcraftConnection` folder:
 
    | Package folder | Destination |
    |---|---|
@@ -59,9 +67,9 @@ Headcraft Roblox Connection is a modular, server-authoritative admin, moderation
    | `ReplicatedStorage/Headcraft` | `ReplicatedStorage` |
    | `StarterPlayer/StarterPlayerScripts/HeadcraftClient` | `StarterPlayer › StarterPlayerScripts` |
 
-3. Delete the now-empty `HeadcraftConnection` folder from `Workspace`.
+2. The `Bootstrap` Script inside `ServerScriptService/Headcraft` starts the framework on play. You can delete `HeadcraftInstaller` if you installed by hand.
 
-### Option B: from the source in this repository
+### Option C: from the source in this repository
 
 The repository contains every script as a plain `.lua` file in `scripts/`, sorted by its location in the place. [`tree.txt`](tree.txt) shows the full instance tree with the class of every object (`Script`, `LocalScript`, `ModuleScript`, `Folder`, `RemoteFunction`, `RemoteEvent`).
 
@@ -80,7 +88,7 @@ The repository contains every script as a plain `.lua` file in `scripts/`, sorte
 2. As the owner of the place you automatically have the **Owner** rank.
 3. Press **F2** for the admin panel or **F3** for the console, or type `;help` in chat.
 4. Give your team ranks with `setrank <player> <rank>` or permanently in `ServerScriptService › Headcraft › Configuration › Ranks`.
-5. Watch the anti-cheat in *Monitor* mode for a while (`detections`, Anti-Cheat page). Switch to `anticheat Enforce` only once you are happy with the results.
+5. Watch the anti-cheat in *Monitor* mode for a while (`detections`, Anti-Cheat page). Switch to `anticheat Enforce` only once you are happy with the results (requires Anti-Cheat Enforce, see [Headcraft Premium](#headcraft-premium)).
 6. To use the Headcraft backend, follow [Headcraft backend and Discord](#headcraft-backend-and-discord).
 
 ---
@@ -173,6 +181,34 @@ The repository contains every script as a plain `.lua` file in `scripts/`, sorte
 | `help` | `h` | `[command]` | – | Commands you are allowed to use, or details of one command. |
 | `cmds` | `commands` | `[category]` | – | Lists your allowed commands, optionally filtered by category. |
 
+### Premium
+
+| Command | Aliases | Arguments | Permission | Premium | Description |
+|---|---|---|---|---|---|
+| `premium` | `pro` | `[feature]` | Admin.Panel | – | Shows which Premium features are active, or opens the purchase for the game owner. |
+| `lockserver` | `slock` | `[reason...]` | Server.Manage | Server Lock | Locks the server: only players with Admin.Panel can still join. |
+| `unlockserver` | `sunlock` | – | Server.Manage | – | Lifts the server lock. Always works, also without Premium. |
+| `globalannounce` | `gsay` | `<message...>` | Server.Announce | Cross-Server | Announcement on every server of the game. |
+| `globalkick` | `gkick` | `<target> [reason...]` | Player.Kick | Cross-Server | Kicks a player on whichever server they are on. The rank hierarchy still applies. |
+| `serverlist` | `servers` | – | Admin.Panel | Cross-Server | Lists all running servers with player count and uptime. |
+
+---
+
+## Headcraft Premium
+
+The framework is free. Three optional features are sold as game passes. The **owner of the game** (or of the owning group) buys a pass once, and the feature is then active on every server of that game. Everything else stays free.
+
+| Feature | Price | Unlocks |
+|---|---|---|
+| Server Lock | 249 Robux | `lockserver` |
+| Cross-Server | 499 Robux | `globalannounce`, `globalkick`, `serverlist` |
+| Anti-Cheat Enforce | 999 Robux | Enforce mode: automatic warnings, kicks, temp bans and bans, plus position correction |
+
+- **How to buy:** `;premium <feature>` in the console or chat, or the buttons on the Settings page of the admin panel. Only the game owner gets the purchase prompt.
+- **Without Anti-Cheat Enforce** the anti-cheat runs in Monitor mode: it detects, scores and logs. When a player reaches a threshold that would have triggered a warning, kick or ban, staff with AntiCheat.ViewDetections get a notice saying which action Enforce would have taken.
+- **Checks:** `PremiumService` asks `MarketplaceService:UserOwnsGamePassAsync` for the owner, on start, when the owner joins, after a purchase and every five minutes. A failed lookup keeps the last known state. Commands are checked in the command executor and again inside the services.
+- **Note:** the source is open. Anyone can edit their own copy and remove the checks; Roblox does not allow obfuscated code in the Creator Store, so the checks are not hidden.
+
 ---
 
 ## Argument types
@@ -258,7 +294,7 @@ All checks run on the server. Nothing the client reports is trusted.
 
 **Risk and actions.** Every detection adds to the player's risk score, which decays over time (`RiskDecayPerMinute`). Thresholds map the score to actions: Log, NotifyAdmin, Warn, Kick, TempBan and Ban, each with its own cooldown.
 
-**Modes.** In **Monitor** mode (the default) detections are only logged and shown to admins. In **Enforce** mode with `AutomaticActions = true` the actions are carried out.
+**Modes.** In **Monitor** mode (the default) detections are only logged and shown to admins. In **Enforce** mode with `AutomaticActions = true` the actions are carried out. Enforce mode and automatic actions require the Anti-Cheat Enforce Premium pass; without it, `anticheat Enforce` and the settings page refuse the change and staff see which action would have been taken.
 
 **Legitimate movement.** If your game teleports or speeds up players itself, register this through the `MovementExceptions` service so it is not flagged. Tools you hand out can be allowed with `DetectionManager:AllowTool(player, toolName)`.
 
@@ -277,7 +313,7 @@ Press **F2**. The panel is only built for players with at least one admin permis
 | Commands | Every command you may use, with aliases, arguments and description, plus an input to run commands. |
 | Permissions | Ranks, inheritance and individual permission grants. |
 | Logs | Admin, security and system logs. |
-| Settings | Anti-cheat switches (enabled, mode, automatic actions), framework status and backend connection. |
+| Settings | Headcraft Premium status with purchase buttons for the game owner, anti-cheat switches (enabled, mode, automatic actions), framework status and backend connection. |
 
 Toasts inform admins about detections, moderation actions and announcements in real time.
 
@@ -361,10 +397,11 @@ ServerScriptService/Headcraft
 │                        PlayerService, RemoteService, AdminRequests
 ├── Commands             CommandParser, CommandExecutor, CommandRegistry, TypeRegistry,
 │                        PermissionChecker, Definitions/ (Player, Moderation, Permissions,
-│                        AntiCheat, Server, Utility)
+│                        AntiCheat, Server, Utility, Premium)
 ├── Moderation           BanService, KickService, MuteService, WarnService, HistoryService
 ├── AntiCheat            DetectionManager, RiskManager, DetectionLogger, MovementExceptions,
 │                        Detections/ (12 modules)
+├── Premium              PremiumService, ServerLockService, CrossServerService
 └── Backend              APIClient, Authentication, Crypto, SyncManager, UpdateManager
 ReplicatedStorage/Headcraft
 ├── Client               AdminUI (+ 8 pages), Console, CommandClient, ChatControl,
@@ -382,7 +419,8 @@ Each service is a module with `Name`, `Dependencies`, `Init`, `Start` and `Destr
 
 | Path | Contents |
 |---|---|
-| `scripts/Workspace/HeadcraftConnection/` | The clean, publishable package: server, shared and client code plus a `README` module. Start here. |
+| `scripts/Workspace/HeadcraftConnection/` | The clean, publishable package: server, shared and client code, a `README` module and the `HeadcraftInstaller` Script. Start here. |
+| `scripts/Workspace/HeadcraftConnection/HeadcraftInstaller.lua` | Auto-setup Script. Finds the three roots by their CollectionService tags and installs them on first server start. The tags live in the `.rbxl`/model, not in these text files. |
 | `scripts/ServerScriptService/Headcraft/` | The framework as installed in the test place (server side). |
 | `scripts/ReplicatedStorage/Headcraft/` | Client and shared modules as installed in the test place. |
 | `scripts/StarterPlayer/StarterPlayerScripts/` | The `HeadcraftClient` LocalScript. |

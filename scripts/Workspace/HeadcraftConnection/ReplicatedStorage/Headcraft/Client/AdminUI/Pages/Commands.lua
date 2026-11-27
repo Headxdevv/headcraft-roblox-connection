@@ -538,7 +538,9 @@ function Page.new(parentFrame: Frame, ctx: any)
 						table.insert(commands, {
 							Name = tostring(item.Name or item.name or "-"),
 							Category = tostring(item.Category or item.category or "-"),
-							Description = tostring(item.Description or item.description or "-"),
+							Description = (type(item.Premium) == "string"
+								and (item.PremiumUnlocked == true and "[Premium] " or "[Premium, gesperrt] ") or "")
+								.. tostring(item.Description or item.description or "-"),
 							Aliases = formatAliases(item.Aliases or item.aliases),
 							Args = formatArgs(item.Args or item.args),
 							raw = item,

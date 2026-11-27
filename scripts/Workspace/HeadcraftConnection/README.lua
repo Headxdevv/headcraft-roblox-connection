@@ -1,12 +1,11 @@
 --[[
 Headcraft Roblox Connection – Installation
 
-1. Die Ordner in diesem Paket an ihren Zielort ziehen:
-     ServerScriptService/Headcraft            → ServerScriptService
-     ReplicatedStorage/Headcraft              → ReplicatedStorage
-     StarterPlayer/StarterPlayerScripts/HeadcraftClient → StarterPlayer › StarterPlayerScripts
-   Danach diesen HeadcraftConnection-Ordner aus dem Workspace löschen.
-   (Solange alles im Workspace liegt, startet nichts.)
+1. Automatische Einrichtung: einfach einen Playtest starten (oder veröffentlichen und beitreten).
+   Der HeadcraftInstaller im Paket verschiebt die Ordner beim Serverstart selbst an ihren Zielort,
+   startet das Framework und entfernt danach die leere Hülle aus dem Workspace. Nichts ziehen nötig.
+   (Von Hand geht es weiterhin: die drei Ordner nach ServerScriptService / ReplicatedStorage /
+    StarterPlayerScripts ziehen; der Installer fasst dann nichts an.)
 
 2. Game Settings › Security › „Allow HTTP Requests“ aktivieren (nur für die Backend-Anbindung nötig).
 
@@ -18,5 +17,11 @@ Headcraft Roblox Connection – Installation
 
 Bedienung im Spiel: F2 = Admin-Panel, F3 = Konsole (Tab vervollständigt, ↑/↓ wählt Vorschläge).
 Ohne Backend läuft alles offline (Commands, Moderation, Anti-Cheat im Monitor-Modus).
+
+Headcraft Premium (optional, der Spielbesitzer kauft je Funktion einen Gamepass, danach gilt sie im ganzen Spiel):
+  Server Lock        249 Robux  lockserver, unlockserver
+  Cross-Server       499 Robux  globalannounce, globalkick, serverlist
+  Anti-Cheat Enforce 999 Robux  automatisches Warnen, Kicken und Bannen im Enforce-Modus
+;premium zeigt den Stand, ;premium <Funktion> öffnet den Kauf. Alles andere bleibt kostenlos.
 ]]
 return nil
